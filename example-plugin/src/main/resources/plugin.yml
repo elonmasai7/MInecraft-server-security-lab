@@ -1,0 +1,62 @@
+name: AdminKit
+version: '${project.version}'
+main: com.example.adminkit.AdminKitPlugin
+api-version: '1.20'
+author: elonmasai7
+website: https://github.com/elonmasai7
+description: >
+  Reference admin-command plugin demonstrating permission checks, input
+  validation, rate limiting, and audit logging as a secure-coding example.
+
+commands:
+  akgrant:
+    description: Grant a player a managed role (demonstrates privileged action gating).
+    usage: /akgrant <player> <role>
+    permission: adminkit.grant
+    permission-message: You do not have permission to grant roles.
+  akkick:
+    description: Kick a player with a logged, validated reason.
+    usage: /akkick <player> <reason>
+    permission: adminkit.kick
+    permission-message: You do not have permission to kick players.
+  akauditlog:
+    description: View recent AdminKit audit log entries in-game.
+    usage: /akauditlog [count]
+    permission: adminkit.audit.view
+    permission-message: You do not have permission to view the audit log.
+  akban:
+    description: Manage AdminKit's persistent ban list.
+    usage: /akban <add|remove|list> ...
+    permission: adminkit.ban
+    permission-message: You do not have permission to manage bans.
+  akfreeze:
+    description: Toggle a freeze state that prevents a player from moving.
+    usage: /akfreeze <player>
+    permission: adminkit.freeze
+    permission-message: You do not have permission to freeze players.
+
+permissions:
+  adminkit.*:
+    description: Grants all AdminKit permissions.
+    default: op
+    children:
+      adminkit.grant: true
+      adminkit.kick: true
+      adminkit.audit.view: true
+      adminkit.ban: true
+      adminkit.freeze: true
+  adminkit.grant:
+    description: Allows granting managed roles to players.
+    default: op
+  adminkit.kick:
+    description: Allows kicking players via AdminKit.
+    default: op
+  adminkit.audit.view:
+    description: Allows viewing the AdminKit audit log in-game.
+    default: op
+  adminkit.ban:
+    description: Allows adding/removing/listing AdminKit ban entries.
+    default: op
+  adminkit.freeze:
+    description: Allows freezing/unfreezing players.
+    default: op
