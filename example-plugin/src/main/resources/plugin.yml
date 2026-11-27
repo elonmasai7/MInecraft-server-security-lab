@@ -34,6 +34,11 @@ commands:
     usage: /akfreeze <player>
     permission: adminkit.freeze
     permission-message: You do not have permission to freeze players.
+  akguide:
+    description: Shows an interactive in-game guide to AdminKit's security controls.
+    usage: /akguide [topic]
+    permission: adminkit.guide
+    permission-message: You do not have permission to view the guide.
 
 permissions:
   adminkit.*:
@@ -45,6 +50,7 @@ permissions:
       adminkit.audit.view: true
       adminkit.ban: true
       adminkit.freeze: true
+      adminkit.guide: true
   adminkit.grant:
     description: Allows granting managed roles to players.
     default: op
@@ -60,3 +66,6 @@ permissions:
   adminkit.freeze:
     description: Allows freezing/unfreezing players.
     default: op
+  adminkit.guide:
+    description: Allows viewing the AdminKit in-game security guide.
+    default: true

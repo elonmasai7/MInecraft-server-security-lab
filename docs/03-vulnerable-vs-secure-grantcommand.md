@@ -73,8 +73,13 @@ regardless of how carefully the roles themselves are configured elsewhere.
 ## The secure version, and what each addition closes
 
 Here is the real implementation from `example-plugin/`, annotated to show
-exactly which addition closes which gap (full file:
-`src/main/java/com/example/adminkit/commands/GrantCommand.java`):
+exactly which addition closes which gap. In the shipped code the
+permission check and rate-limit check live once, in the shared
+`SecuredCommand` base class (`command/SecuredCommand.java`), rather than
+being repeated in every command — the snippet below inlines that shared
+logic for readability, so you can see all four controls in one place
+(full files: `command/SecuredCommand.java`, `command/GrantCommand.java`,
+`service/RoleService.java`):
 
 ```java
 @Override

@@ -38,17 +38,23 @@ docs/
 example-plugin/
   pom.xml                                 Maven build (Spigot API, Java 17, JUnit 5)
   src/main/java/com/example/adminkit/
-    AdminKitPlugin.java                   Plugin entrypoint, wires everything together
-    audit/AuditLogger.java                Append-only, tamper-resistant audit logging
+    AdminKitPlugin.java                   Composition root: builds services, wires commands/listeners
+    command/SecuredCommand.java           Template-method base: permission check -> rate limit -> audit log
+    command/CommandOutcome.java           Immutable result type returned by every command's execute()
+    command/GrantCommand.java             Thin controller: parses args, delegates to RoleService
+    command/KickCommand.java              Thin controller: parses args, delegates to ModerationService
+    command/BanCommand.java               Subcommand dispatcher (add/remove/list) over ModerationService
+    command/FreezeCommand.java            Thin controller: parses args, delegates to ModerationService
+    command/AuditLogCommand.java          Thin controller over AuditLogger.tail()
+    service/RoleService.java              Business logic for granting roles (validation + lookup + effect)
+    service/ModerationService.java        Business logic for kick/ban/freeze (validation + lookup + effect)
     security/InputValidator.java          Allowlist-based input validation
     security/RateLimiter.java             Sliding-window rate limiting
+    audit/AuditLogger.java                Append-only, tamper-resistant audit logging
     state/BanList.java                    File-backed ban-list storage
     state/FrozenPlayers.java              In-memory freeze-state registry
-    commands/GrantCommand.java            Privilege-grant command (the account-takeover teaching example)
-    commands/KickCommand.java             Destructive action w/ same control pattern
-    commands/BanCommand.java              Ban-list manager (add/remove/list subcommands)
-    commands/FreezeCommand.java           Freeze/unfreeze toggle command
-    commands/AuditLogCommand.java         In-game audit log viewer
+    guide/GuideCommand.java               /akguide — interactive, topic-based security guidance
+    guide/GuideContent.java               The guide's topic text, kept separate from command plumbing
     listeners/FreezeListener.java         Enforces freeze state against movement
     listeners/BanListener.java            Enforces ban list at pre-login
   src/test/java/com/example/adminkit/security/
@@ -56,6 +62,29 @@ example-plugin/
     RateLimiterTest.java                  Unit tests exercising the sliding-window limiter
   src/main/resources/plugin.yml           Command + permission manifest
 ```
+
+### Architecture notes
+
+Commands are intentionally thin: each one parses arguments and delegates
+to a service (`RoleService`, `ModerationService`) that owns validation,
+lookup, and the actual effect, returning a small immutable result record.
+The permission check, rate-limit check, and audit logging that every
+privileged command needs are implemented exactly once, in
+`SecuredCommand`, using a template-method pattern — concrete commands
+only implement `execute(...)` and return a `CommandOutcome`. This keeps
+the control logic in one place instead of copy-pasted across five
+commands, so a change to how permissions or auditing work happens once,
+not five times.
+
+### `/akguide` — guidance, not just examples
+
+`/akguide` (and `/akguide <topic>`) surfaces the same security reasoning
+behind this plugin's design — permissions, validation, auditing,
+rate-limiting, bans, freezing, and the Log4Shell lesson — as short,
+in-game guidance text, independent of reading any particular command's
+source. It's meant for walking an admin through *why* a control exists
+without needing to go read `GrantCommand.java`; the code docs
+(`docs/03`) remain for whoever wants the line-by-line version.
 
 ## Quick start: build and run locally
 
@@ -113,6 +142,8 @@ operate:
    /akban list
    /akfreeze <somebot>
    /akauditlog 20
+   /akguide
+   /akguide permissions
    ```
 6. Inspect `~/mc-test-server/plugins/AdminKit/audit.log` to see the audit
    trail these actions produced, and `~/mc-test-server/plugins/AdminKit/bans.tsv`
